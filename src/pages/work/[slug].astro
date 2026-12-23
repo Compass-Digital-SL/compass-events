@@ -1,0 +1,87 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { projects, type Project } from '../../data/projects';
+import { formatBySlug } from '../../data/formats';
+import { site } from '../../config/site';
+export const getStaticPaths = (() => projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: projects[(i + 1) % projects.length] } }))) satisfies GetStaticPaths;
+const { p, next } = Astro.props as { p: Project; next: Project };
+const f = formatBySlug(p.format);
+const facts: [string, string][] = [
+  ['Event type', p.type], ['Location', p.location], ['Date', p.demo ? `${p.date} (illustrative)` : p.date],
+  ['Venue', p.venue ?? (p.demo ? 'Not specified in this demonstration' : 'To be added')],
+  ['Organiser', p.organiser ?? (p.demo ? 'None, this event is invented' : 'To be added')],
+  ...(p.sponsors.length ? [['Sponsors', p.sponsors.join(', ')] as [string, string]] : []),
+];
+---
+<Base title={`${p.title}: ${p.type.toLowerCase()}${p.demo ? ' demonstration project' : ''}`} description={`${p.demo ? 'Demonstration project. ' : ''}${p.summary}`}
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Our Work', item: `${site.url}/work` }, { '@type': 'ListItem', position: 2, name: p.title, item: `${site.url}/work/${p.slug}` }] }}>
+  <article>
+    <header class="top dark">
+      <div class="bg"><Photo name={p.hero} sizes="100vw" eager /></div>
+      <div class="wrap">
+        <a class="link back" href="/work">All work</a>
+        <div>{p.demo && <span class="tag">Demonstration project</span>}<h1>{p.title}</h1><p class="lead">{p.summary}</p></div>
+      </div>
+    </header>
+
+    <section class="section light"><div class="wrap two">
+      <div class="over"><h2 class="title small">Overview</h2>{p.overview.map((x) => <p>{x}</p>)}</div>
+      <dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div></section>
+
+    <section class="section lavender"><div class="wrap two rev">
+      <div><h2 class="title small">Objectives</h2><ul class="goals">{p.objectives.map((o) => <li>{o}</li>)}</ul></div>
+      <div class="sheet dark"><h2 class="h3">Running order</h2><ol>{p.programme.map((r) => <li><time>{r.time}</time><span>{r.item}</span></li>)}</ol></div>
+    </div></section>
+
+    <section class="section light gal"><div class="wrap"><h2 class="title small">Gallery</h2><Lightbox names={[p.hero, ...p.gallery]} />
+      {p.demo && <p class="note">These photographs come from different real events by other organisers and are used for illustration. <a href="/credits">See the photo credits</a>.</p>}
+    </div></section>
+
+    <section class="section plum grain"><div class="wrap two rev">
+      <h2 class="title small">Production notes</h2>
+      <dl class="notes">{p.production.map((n) => <div><dt class="h3">{n.name}</dt><dd>{n.text}</dd></div>)}</dl>
+    </div></section>
+
+    <section class="coral cta"><div class="wrap"><p class="title small">Planning something like this?</p><a class="btn ink" href={`/plan?type=${p.format}`}>Plan {f?.one ?? 'your event'}</a></div></section>
+    <a class="next dark" href={`/work/${next.slug}`}><div class="bg"><Photo name={next.hero} sizes="100vw" decorative /></div><div class="wrap"><span>Next project</span><b>{next.title}</b></div></a>
+  </article>
+</Base>
+<style>
+  .top { position: relative; isolation: isolate; min-height: min(88svh, 58rem); display: grid; }
+  .bg { position: absolute; inset: 0; z-index: -1; }
+  .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #11131bf5 5%, #11131b99 40%, #11131b4d); }
+  .top .wrap { display: grid; align-content: space-between; justify-items: start; padding-block: 1.4rem clamp(2rem, 4vw, 4rem); gap: 6rem; }
+  .tag { background: var(--coral); color: var(--midnight); }
+  h1 { font-family: var(--display); font-weight: 880; font-stretch: 112%; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.84; font-size: clamp(1.9rem, 10.2vw, 11.5rem); margin-block: 0.18em 0.22em; }
+  .top .lead { color: var(--white); }
+  .two { display: grid; gap: 3rem clamp(3rem, 7vw, 8rem); }
+  .over p { margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.55; max-width: 40rem; }
+  .title { font-stretch: 72%; line-height: 0.92; }
+  .facts > div { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding-block: 0.8rem; border-top: 1px solid #11131b40; }
+  .facts dt { font-weight: 680; }
+  .facts dd { color: var(--ink-soft); }
+  .goals { margin-top: 1.6rem; }
+  .goals li { padding-block: 0.9rem; border-top: 2px solid var(--midnight); font-size: 1.2rem; line-height: 1.4; }
+  .sheet { padding: clamp(1.5rem, 3vw, 3rem); align-self: start; }
+  .sheet ol { margin-top: 1.4rem; }
+  .sheet li { display: grid; grid-template-columns: 6.6rem 1fr; align-items: baseline; border-top: 1px solid #ffffff38; padding-block: 0.65rem; }
+  time { font: 860 2rem/1 var(--display); font-stretch: 62%; font-variant-numeric: tabular-nums; color: var(--coral); }
+  .gal .title { margin-bottom: 2rem; }
+  .gal .note { margin-top: 1.4rem; }
+  .notes > div { padding-block: 1.2rem; border-top: 1px solid #ffffff38; }
+  .notes dd { margin-top: 0.5rem; color: var(--quiet); max-width: 36rem; }
+  .cta { padding-block: clamp(3rem, 5vw, 5rem); }
+  .cta .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.8rem; }
+  .cta .btn { margin-inline: 0.4rem; }
+  .next { position: relative; isolation: isolate; display: grid; align-items: end; min-height: 24rem; text-decoration: none; overflow: clip; }
+  .next:focus-visible { outline-offset: -6px; }
+  .next .wrap { padding-block: 2.5rem; display: grid; }
+  .next span { font-weight: 620; }
+  .next b { font: 860 clamp(2.6rem, 8vw, 8rem) / 0.9 var(--display); font-stretch: 62%; text-transform: uppercase; transition: font-stretch 0.6s var(--ease); }
+  .next:hover b { font-stretch: 90%; }
+  @media (min-width: 62rem) { .two { grid-template-columns: 1.5fr 1fr; } .two.rev { grid-template-columns: 1fr 1.2fr; } }
+</style>

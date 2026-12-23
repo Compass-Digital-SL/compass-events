@@ -1,0 +1,6 @@
+---
+import Title from './Title.astro';
+interface Props { slow: string; fast: string; lead: string; ground?: string }
+const { slow, fast, lead, ground = 'dark' } = Astro.props;
+---
+<div class:list={['pagehead', ground, { grain: ground !== 'light' }]}><div class="wrap"><Title as="h1" slow={slow} fast={fast} /><p class="lead">{lead}</p><slot /></div></div>

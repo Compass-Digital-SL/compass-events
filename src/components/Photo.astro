@@ -1,0 +1,22 @@
+---
+import { Picture } from 'astro:assets';
+import { photo } from '../data/photos';
+interface Props { name: string; sizes?: string; widths?: number[]; eager?: boolean; class?: string; decorative?: boolean }
+const { name, sizes = '100vw', widths = [480, 800, 1200, 1920], eager = false, class: cls = 'cover', decorative = false } = Astro.props;
+const p = photo(name);
+const max = p.src.width;
+---
+<Picture
+  src={p.src}
+  alt={decorative ? '' : p.alt}
+  widths={widths.filter((w) => w <= max)}
+  sizes={sizes}
+  formats={eager ? ['avif'] : []}
+  fallbackFormat="webp"
+  quality={eager ? 55 : 68}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding="async"
+  class={cls}
+  pictureAttributes={{ style: 'display:contents' }}
+/>

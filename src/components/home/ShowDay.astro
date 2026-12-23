@@ -1,0 +1,44 @@
+---
+import Photo from '../Photo.astro';
+import Title from '../Title.astro';
+import { showDay } from '../../data/content';
+---
+<section class="section plum grain day" data-cue="Behind the scenes" aria-labelledby="day-title">
+  <div class="wrap">
+    <div class="head">
+      <Title slow="Long before" fast="the show" id="day-title" />
+      <div class="side">
+        <p class="lead">The audience sees the last line of the schedule. Here is an illustrative show day, from the first truck to the first cue.</p>
+        <div class="arrows"><button type="button" class="chip" data-day="-1">Earlier</button><button type="button" class="chip" data-day="1">Later</button></div>
+      </div>
+    </div>
+  </div>
+  <ol class="reel" tabindex="0" aria-label="An illustrative show day. Scroll sideways to see more." data-reel>
+    {showDay.map((s, i) => (
+      <li class:list={[i % 3 === 1 ? 'low' : i % 3 === 2 ? 'small' : '']}>
+        <p class="time">{s.time}</p>
+        <div class="pic"><Photo name={s.image} sizes="(min-width: 60rem) 30rem, 76vw" widths={[480, 800, 1200]} /></div>
+        <h3 class="h3">{s.name}</h3>
+        <p class="txt">{s.text}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="wrap"><p class="note">Illustrative photographs from different events. They do not show Compass Events crew or projects.</p></div>
+</section>
+<style>
+  .side { display: grid; gap: 1.2rem; }
+  .arrows { display: flex; gap: 0.5rem; }
+  .reel { display: flex; align-items: flex-start; gap: clamp(1rem, 2vw, 2rem); overflow-x: auto; padding: 0.5rem var(--gutter) 1.5rem; margin-bottom: 1.2rem; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); scrollbar-color: var(--coral) #ffffff1f; }
+  .reel:focus-visible { outline-offset: -4px; }
+  li { flex: none; width: min(76vw, 30rem); scroll-snap-align: start; }
+  .time { font: 880 clamp(3.6rem, 6.5vw, 6.2rem) / 0.8 var(--display); font-stretch: 62%; font-variant-numeric: tabular-nums; position: relative; z-index: 1; margin-bottom: -0.2em; margin-left: 0.18em; }
+  li:last-child .time { color: var(--coral); }
+  .pic { aspect-ratio: 4 / 3; overflow: clip; clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); }
+  .h3 { margin-top: 1rem; }
+  .txt { color: var(--quiet); margin-top: 0.3rem; }
+  @media (min-width: 60rem) { .low { margin-top: 5rem; } .small { width: 23rem; margin-top: 1.5rem; } .small .pic { aspect-ratio: 4 / 5; } }
+</style>
+<script>
+  const reel = document.querySelector<HTMLElement>('[data-reel]')!;
+  document.querySelectorAll<HTMLButtonElement>('[data-day]').forEach((b) => b.addEventListener('click', () => reel.scrollBy({ left: Number(b.dataset.day) * Math.min(520, innerWidth * 0.8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
+</script>

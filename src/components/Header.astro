@@ -1,0 +1,88 @@
+---
+import Logo from './Logo.astro';
+import { nav } from '../config/site';
+interface Props { cues?: boolean }
+const { cues = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
+---
+<header class="dark">
+  <div class="wrap bar">
+    <a class="home" href="/" aria-label="Compass Events, home"><Logo /></a>
+    <nav aria-label="Main" class="links">
+      <ul>{nav.map((n) => <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>)}</ul>
+    </nav>
+    <a class="btn cta" href="/plan">Plan Your Event</a>
+    <button class="open" type="button" aria-haspopup="dialog" data-menu-open><span class="lines" aria-hidden="true"></span>Menu</button>
+  </div>
+  {cues && (
+    <div class="cues" aria-hidden="true">
+      <div class="wrap"><span>Now <b data-now>Opening</b></span><span class="next">Next <b data-next>Event formats</b></span></div>
+      <i data-progress></i>
+    </div>
+  )}
+</header>
+
+<dialog class="menu dark" data-menu aria-label="Menu">
+  <div class="wrap bar"><Logo /><button class="open" type="button" data-menu-close>Close</button></div>
+  <nav aria-label="Mobile" class="wrap">
+    <ul>{nav.map((n) => <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>)}</ul>
+    <a class="btn" href="/plan">Plan Your Event</a>
+  </nav>
+</dialog>
+
+<style>
+  header { position: sticky; top: 0; z-index: 50; }
+  .bar { display: flex; align-items: center; gap: 2rem; height: var(--header); }
+  .home { text-decoration: none; margin-right: auto; padding-block: 0.4rem; }
+  .links ul { display: flex; gap: clamp(1.1rem, 1.9vw, 2.1rem); }
+  .links a { position: relative; text-decoration: none; font-weight: 560; font-size: 1rem; padding-block: 0.8rem; white-space: nowrap; }
+  .links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.4rem; height: 3px; background: var(--coral); transform: scaleX(0) skewX(-30deg); transform-origin: left; transition: transform 0.35s var(--ease); }
+  .links a:hover::after, .links a[aria-current]::after { transform: scaleX(1) skewX(-30deg); }
+  .cta { min-height: 2.75rem; padding-block: 0.4rem; white-space: nowrap; }
+  .open { display: none; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 0.2rem 0.4rem 0.8rem; border: 0; background: none; font-weight: 650; }
+  .lines { width: 1.6rem; height: 0.8rem; border-block: 3px solid var(--coral); transform: skewX(-30deg); }
+  .cues { position: relative; font-size: 0.85rem; background: var(--plum); display: none; }
+  .cues .wrap { display: flex; justify-content: space-between; padding-block: 0.28rem; }
+  .cues span { color: #cbc1da; }
+  .cues b { color: var(--white); font-weight: 650; margin-left: 0.35rem; }
+  .cues i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--coral); transform: scaleX(var(--p, 0)); transform-origin: left; }
+  @media (min-width: 68rem) { .cues { display: block; } }
+  .menu { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow-y: auto; }
+  .menu::backdrop { background: var(--midnight); }
+  .menu .bar { justify-content: space-between; }
+  .menu .open { display: inline-flex; }
+  .menu nav { padding-block: 1.5rem 3rem; display: grid; gap: 2.2rem; justify-items: start; }
+  .menu nav .btn { margin-left: 0.4rem; }
+  .menu li a { display: block; padding-block: 0.32rem; text-decoration: none; font: 860 clamp(2.4rem, 11.5vw, 4.4rem) / 0.95 var(--display); text-transform: uppercase; font-stretch: 62%; transition: font-stretch 0.35s var(--ease); }
+  .menu li a[aria-current] { color: var(--coral); }
+  .menu li a:hover, .menu li a:focus-visible { font-stretch: 85%; }
+  @media (max-width: 71.99rem) { .links { display: none; } .bar .open { display: inline-flex; } }
+  @media (max-width: 34rem) { .cta { display: none; } .menu .btn { display: inline-flex; } }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu.showModal());
+  document.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) menu.close(); });
+  matchMedia('(min-width: 72rem)').addEventListener('change', (e) => e.matches && menu.open && menu.close());
+
+  // Now / next strip: which part of the running order is on screen
+  const now = document.querySelector('[data-now]'), next = document.querySelector('[data-next]');
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  const parts = [...document.querySelectorAll<HTMLElement>('[data-cue]')];
+  if (now && next && bar && parts.length) {
+    let queued = false;
+    const update = () => {
+      queued = false;
+      let i = 0;
+      parts.forEach((p, k) => { if (p.getBoundingClientRect().top < innerHeight * 0.45) i = k; });
+      now.textContent = parts[i].dataset.cue!;
+      next.textContent = parts[i + 1]?.dataset.cue ?? 'Your event';
+      bar.style.setProperty('--p', String(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+</script>

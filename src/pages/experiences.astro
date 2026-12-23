@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Photo from '../components/Photo.astro';
+import Closing from '../components/Closing.astro';
+import { formats, groups } from '../data/formats';
+import { projects } from '../data/projects';
+// Three layouts, chosen so that the subject of each photograph stays visible
+const layout: Record<string, number> = { corporate: 1, conferences: 2, awards: 1, exhibitions: 2, weddings: 1, community: 2 };
+---
+<Base title="Event experiences: concerts, launches, weddings" description="Event formats, what each one depends on and what to tell us when you plan it: corporate events, conferences, concerts, launches, awards, weddings and more.">
+  <PageHead slow="Find your" fast="format" lead="Each kind of event stands or falls on different things. Find yours and see what we would want to know first." />
+  <nav class="jump lavender" aria-label="Jump to a format"><div class="wrap">
+    {groups.map((g) => <div><h2>{g.label}</h2><ul>{formats.filter((f) => f.group === g.id).map((f) => <li><a href={`#${f.slug}`}>{f.name}</a></li>)}</ul></div>)}
+  </div></nav>
+  <div class="light">
+    {formats.map((f) => {
+      const demo = projects.find((p) => p.format === f.slug);
+      return (
+        <section class:list={['fmt', `v${layout[f.slug] ?? 0}`]} id={f.slug} aria-labelledby={`${f.slug}-t`}>
+          <div class="pic wipe"><Photo name={f.image} sizes="(min-width: 60rem) 62vw, 100vw" /></div>
+          <div class="text">
+            <h2 id={`${f.slug}-t`}>{f.name}</h2>
+            <p class="big">{f.line}</p>
+            <p>{f.detail}</p>
+            <h3>What we ask first</h3>
+            <ul>{f.plan.map((x) => <li>{x}</li>)}</ul>
+            <div class="acts"><a class="btn violet" href={`/plan?type=${f.slug}`}>Plan {f.one}</a>{demo && <a class="link" href={`/work/${demo.slug}`}>See a demonstration project</a>}</div>
+          </div>
+        </section>
+      );
+    })}
+    <div class="wrap"><p class="note end">These are the formats planned for Compass Events. The final list will be confirmed by the business. Photographs are illustrative.</p></div>
+  </div>
+  <Closing />
+</Base>
+<style>
+  .jump { padding-block: 2.2rem; }
+  .jump .wrap { display: grid; gap: 1.6rem 3rem; }
+  .jump h2 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .jump ul { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+  .jump a { display: inline-block; padding-block: 0.55rem; font-weight: 560; }
+  .jump a:hover { color: var(--violet-text); }
+  .fmt { display: grid; padding-block: clamp(2.5rem, 6vw, 6rem); }
+  .pic { aspect-ratio: 3 / 2; overflow: clip; }
+  .text { padding: 1.8rem var(--gutter) 0; }
+  .fmt h2 { font-family: var(--display); font-weight: 860; font-stretch: 78%; text-transform: uppercase; font-size: clamp(2.3rem, 5vw, 5rem); line-height: 0.9; }
+  .big { margin-block: 1.1rem 0.8rem; font-size: 1.3rem; line-height: 1.4; font-weight: 560; }
+  .text > p { max-width: 38rem; }
+  h3 { margin-top: 1.6rem; font-size: 1.05rem; font-weight: 700; }
+  .text ul { margin-top: 0.5rem; }
+  .text li { padding-block: 0.45rem; border-top: 1px solid #11131b40; }
+  .acts { margin-top: 1.7rem; display: flex; flex-wrap: wrap; gap: 0.8rem 2rem; align-items: center; padding-left: 0.4rem; }
+  .end { padding-bottom: 3rem; }
+  @media (min-width: 60rem) {
+    .jump .wrap { grid-template-columns: 1.7fr 1.2fr 1fr; }
+    .fmt { grid-template-columns: repeat(12, 1fr); align-items: center; }
+    .fmt > * { grid-row: 1; }
+    .v0 h2 { font-size: clamp(2.3rem, 3.7vw, 3.9rem); }
+    .text { padding-block: 0; }
+    .v0 .pic { grid-column: 1 / 8; } .v0 .text { grid-column: 8 / 13; padding-left: 3.5rem; }
+    .v1 .pic { grid-column: 7 / 13; aspect-ratio: 1; } .v1 .text { grid-column: 1 / 7; padding-right: 4rem; }
+    .v2 { align-items: end; }
+    .v2 .pic { grid-column: 1 / 13; aspect-ratio: 2.1; }
+    .v2 .text { grid-column: 6 / 13; position: relative; background: var(--white); padding: 3rem var(--gutter) 0 3.5rem; margin-top: 16rem; margin-bottom: -1.5rem; clip-path: polygon(3rem 0, 100% 0, 100% 100%, 0 100%); }
+  }
+</style>

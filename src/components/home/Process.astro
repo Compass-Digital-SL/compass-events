@@ -1,0 +1,76 @@
+---
+import Title from '../Title.astro';
+import { process } from '../../data/process';
+---
+<section class="section lavender" data-cue="How we plan" aria-labelledby="process-title">
+  <div class="wrap">
+    <div class="head">
+      <Title slow="From first call" fast="to live" id="process-title" />
+      <p class="lead">Four stages. Open each one to see what we need from you, what we do, and what you have at the end of it.</p>
+    </div>
+    <ol class="board" data-process>
+      {process.map((s, i) => (
+        <li class:list={['stage', { open: i === 0 }]}>
+          <h3><button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`stage-${s.n}`} id={`stage-btn-${s.n}`}><span class="n">{s.n}</span><span class="name">{s.name}</span></button></h3>
+          <div class="panel" id={`stage-${s.n}`} role="region" aria-labelledby={`stage-btn-${s.n}`}>
+            <div class="inner">
+              <p class="line">{s.line}</p>
+              <div class="cols">
+                <div><h4>From you</h4><ul>{s.you.map((x) => <li>{x}</li>)}</ul></div>
+                <div><h4>From us</h4><ul>{s.we.map((x) => <li>{x}</li>)}</ul></div>
+              </div>
+              <p class="out"><b>You end up with</b> {s.out}</p>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .board { display: grid; gap: 0.6rem; }
+  .stage { background: var(--white); overflow: clip; transition: flex-grow 0.6s var(--ease), background-color 0.3s; }
+  .stage.open { background: var(--violet); color: #fff; --focus: #fff; }
+  h3 { font: inherit; }
+  button { width: 100%; text-align: left; border: 0; background: none; padding: 1.3rem 1.4rem; display: flex; align-items: center; gap: 1.2rem; }
+  button:focus-visible { outline-offset: -6px; }
+  .n { font: 880 clamp(3.4rem, 6.4vw, 6.4rem) / 0.8 var(--display); font-stretch: 62%; color: var(--violet); }
+  .open .n { color: inherit; }
+  .name { font: 820 1.5rem/1 var(--display); font-stretch: 78%; text-transform: uppercase; }
+  .inner { padding: 0 1.4rem 1.6rem; }
+  .line { font-size: 1.2rem; line-height: 1.45; max-width: 32rem; }
+  .cols { display: grid; gap: 1.4rem 2.5rem; margin-block: 1.6rem; }
+  h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .cols li { padding-block: 0.35rem; border-top: 1px solid #ffffff59; }
+  .out { background: var(--midnight); color: var(--white); padding: 0.9rem 1.1rem; }
+  .out b { display: block; color: var(--coral); }
+  :global(.js) .stage:not(.open) .panel { display: none; }
+  :global(html:not(.js)) .stage { color: inherit; }
+  @media (min-width: 40rem) { .cols { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 64rem) {
+    :global(.js) .board { display: flex; min-height: 35rem; }
+    :global(.js) .stage { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+    :global(.js) .stage.open { flex-grow: 3.6; }
+    button { flex-direction: column; align-items: flex-start; gap: 0.9rem; padding: 1.8rem 1.8rem 1.4rem; }
+    :global(.js) .stage:not(.open) button { height: 100%; justify-content: space-between; }
+    :global(.js) .stage:not(.open) h3 { flex: 1; }
+    :global(.js) .stage:not(.open):hover { background: #efe9f8; }
+    .panel { flex: 1; display: flex; }
+    .inner { padding: 0 1.8rem 1.8rem; min-width: 34rem; display: flex; flex-direction: column; animation: show 0.5s var(--ease); }
+    .out { margin-top: auto; }
+  }
+  @keyframes show { from { transform: translateX(-1.5rem); } }
+</style>
+<script>
+  const stages = [...document.querySelectorAll<HTMLElement>('[data-process] .stage')];
+  stages.forEach((s) => s.querySelector('button')!.addEventListener('click', () => {
+    const wasOpen = s.classList.contains('open');
+    // On wide screens one stage is always open; on narrow screens a tap can close it.
+    const close = wasOpen && !matchMedia('(min-width: 64rem)').matches;
+    stages.forEach((x) => {
+      const open = x === s && !close;
+      x.classList.toggle('open', open);
+      x.querySelector('button')!.setAttribute('aria-expanded', String(open));
+    });
+  }));
+</script>

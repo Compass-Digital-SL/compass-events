@@ -1,0 +1,30 @@
+---
+import Title from '../Title.astro';
+import { audiences, testimonials } from '../../data/content';
+---
+<section class="light who" data-cue="Who we plan for" aria-labelledby="who-title">
+  <div class="wrap section">
+    <Title slow="Who we" fast="plan for" id="who-title" class="small" />
+    <ul>{audiences.map((a) => <li><a href={`/experiences#${a.format}`}><b>{a.name}</b><span>{a.text}</span></a></li>)}</ul>
+  </div>
+</section>
+{testimonials.length > 0 && (
+  <section class="section violet-ground" aria-labelledby="quotes-title">
+    <div class="wrap">
+      <h2 class="vh" id="quotes-title">What clients say</h2>
+      <div class="quotes">{testimonials.map((t) => <figure><blockquote>{t.quote}</blockquote><figcaption>{t.name}, {t.role}</figcaption></figure>)}</div>
+    </div>
+  </section>
+)}
+<style>
+  ul { margin-top: 2.5rem; display: grid; border-top: 2px solid var(--midnight); }
+  li { border-bottom: 1px solid #11131b40; }
+  li a { display: grid; gap: 0.1rem 2rem; padding: 1rem 0; text-decoration: none; transition: padding 0.35s var(--ease), background-color 0.2s; }
+  li a:hover { background: var(--lavender); padding-inline: 1.2rem; }
+  b { font-size: 1.2rem; font-weight: 680; }
+  span { color: var(--ink-soft); }
+  @media (min-width: 48rem) { li a { grid-template-columns: 1fr 1.2fr; align-items: baseline; } }
+  .violet-ground { background: var(--violet); color: #fff; }
+  .quotes { display: grid; gap: 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+  blockquote { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.35; }
+</style>

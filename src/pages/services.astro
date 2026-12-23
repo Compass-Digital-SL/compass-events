@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Photo from '../components/Photo.astro';
+import Closing from '../components/Closing.astro';
+import { services, stageNames } from '../data/services';
+---
+<Base title="Event management and production services" description="Event strategy, planning, production, guest experience, brand experiences and event marketing, from the first brief to the live day.">
+  <PageHead slow="From idea" fast="to applause" lead="Take the whole service or the one part you need. Either way, you work from a single plan with a single point of contact." ground="plum" />
+  {services.map((s, i) => (
+    <section class:list={['row', i % 2 ? 'lavender flip' : 'light']} id={s.slug} aria-labelledby={`${s.slug}-t`}>
+      <div class="pic wipe"><Photo name={s.image} sizes="(min-width: 60rem) 50vw, 100vw" widths={[480, 800, 1200, 1920]} /></div>
+      <div class="text">
+        <h2 id={`${s.slug}-t`}>{s.name}</h2>
+        <p class="big">{s.line}</p>
+        <p class="detail">{s.detail}</p>
+        <ul>{s.includes.map((x) => <li>{x}</li>)}</ul>
+        <p class="when"><b>When it runs</b> {stageNames[s.from - 1]} to {stageNames[s.to - 1].toLowerCase()}</p>
+        <a class="link" href={`/plan?service=${s.slug}`}>Ask about {s.name.toLowerCase()}</a>
+      </div>
+    </section>
+  ))}
+  <div class="light"><div class="wrap note-row"><p class="note">Proposed scope. Compass Events will confirm which services it provides directly and which it arranges through suppliers. Photographs are illustrative.</p></div></div>
+  <Closing />
+</Base>
+<style>
+  .row { display: grid; scroll-margin-top: var(--header); }
+  .pic { min-height: 18rem; position: relative; overflow: clip; }
+  .pic :global(img) { position: absolute; inset: 0; }
+  .text { padding: clamp(2.5rem, 6vw, 6.5rem) var(--gutter); max-width: 46rem; }
+  h2 { font-family: var(--display); font-weight: 860; font-stretch: 78%; text-transform: uppercase; font-size: clamp(2.2rem, 4.2vw, 4.2rem); line-height: 0.92; }
+  .big { margin-top: 1.2rem; font-size: 1.3rem; line-height: 1.4; font-weight: 560; }
+  .detail { margin-top: 0.9rem; color: var(--quiet); max-width: 36rem; }
+  ul { margin-block: 1.6rem; columns: 2 13rem; column-gap: 2rem; }
+  li { break-inside: avoid; padding-block: 0.45rem; border-top: 1px solid #11131b40; }
+  .when { margin-bottom: 0.8rem; }
+  .when b { margin-right: 0.6rem; }
+  .note-row { padding-block: 2.5rem; }
+  @media (min-width: 60rem) { .row { grid-template-columns: 1fr 1fr; } .flip .pic { order: 2; } .flip .text { justify-self: end; width: 100%; } }
+</style>

@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Faq from '../components/Faq.astro';
+import Photo from '../components/Photo.astro';
+import { site } from '../config/site';
+const c = site.contact;
+const rows: { k: string; v: string | null; href?: string }[] = [
+  { k: 'Email', v: c.email, href: `mailto:${c.email}` },
+  { k: 'Phone', v: c.phone, href: `tel:${c.phone?.replace(/[^+\d]/g, '')}` },
+  { k: 'WhatsApp', v: c.whatsapp && `+${c.whatsapp}`, href: `https://wa.me/${c.whatsapp}` },
+  { k: 'Address', v: c.address }, { k: 'Hours', v: c.hours },
+];
+---
+<Base title="Contact" description="Get in touch with Compass Events about an event in Sri Lanka, or send a full enquiry with your date, location, guests and budget.">
+  <PageHead slow="Start a" fast="conversation" lead="Got a date in mind, or just a feeling that something should happen? Both are good places to start." />
+  <section class="light split" aria-label="Contact details">
+    <div class="text">
+      <h2 class="title small">The quickest way</h2>
+      <p class="lead">The enquiry form asks for what we would need on a first call: type of event, date, place, guests and budget.</p>
+      <div class="btns"><a class="btn" href="/plan">Plan Your Event</a></div>
+      <dl>{rows.map((r) => <div><dt>{r.k}</dt><dd>{r.v ? (r.href ? <a href={r.href}>{r.v}</a> : r.v) : <span>To be added</span>}</dd></div>)}</dl>
+      {!c.email && !c.phone && <p class="note">Compass Events has not published its contact details yet. They will appear here once confirmed.</p>}
+    </div>
+    <div class="pic wipe"><Photo name="soundcheck" sizes="(min-width: 60rem) 50vw, 100vw" /></div>
+  </section>
+  <Faq />
+</Base>
+<style>
+  .split { display: grid; }
+  .text { padding: clamp(3rem, 6vw, 6.5rem) var(--gutter); }
+  .lead, .btns { margin-top: 1.5rem; }
+  dl { margin-block: 3rem 1.4rem; max-width: 34rem; }
+  dl > div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding-block: 0.9rem; border-top: 1px solid #11131b40; }
+  dt { font-weight: 680; }
+  dd span { color: var(--ink-soft); }
+  .pic { position: relative; min-height: 22rem; overflow: clip; }
+  .pic :global(img) { position: absolute; inset: 0; object-position: 70% 50%; }
+  @media (min-width: 60rem) { .split { grid-template-columns: 1fr 1fr; } }
+</style>

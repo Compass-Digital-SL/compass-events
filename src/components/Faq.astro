@@ -1,0 +1,22 @@
+---
+import Title from './Title.astro';
+import { faqs } from '../data/content';
+---
+<section class="section lavender" data-cue="Questions" aria-labelledby="faq-title">
+  <div class="wrap grid">
+    <div><Title slow="Before" fast="you ask" id="faq-title" class="small" /><p class="lead">Something else on your mind? <a href="/contact">Get in touch</a>.</p></div>
+    <div>{faqs.map((f) => <details><summary>{f.q}<i aria-hidden="true"></i></summary><p>{f.a}</p></details>)}</div>
+  </div>
+</section>
+<style>
+  .grid { display: grid; gap: 3rem clamp(3rem, 7vw, 8rem); }
+  .lead { margin-top: 1.4rem; }
+  details { border-top: 2px solid var(--midnight); }
+  details:last-child { border-bottom: 2px solid var(--midnight); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-block: 1.1rem; font-size: 1.15rem; font-weight: 650; line-height: 1.35; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  i { flex: none; width: 1.1rem; height: 1.1rem; background: linear-gradient(currentColor, currentColor) center / 100% 3px no-repeat, linear-gradient(currentColor, currentColor) center / 3px 100% no-repeat; transition: rotate 0.3s var(--ease); }
+  [open] i { rotate: 45deg; }
+  details p { padding-bottom: 1.4rem; max-width: 40rem; color: var(--quiet); }
+  @media (min-width: 64rem) { .grid { grid-template-columns: 1fr 1.35fr; } }
+</style>

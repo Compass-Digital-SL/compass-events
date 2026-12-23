@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+const live = !!import.meta.env.PUBLIC_ENQUIRY_ENDPOINT;
+---
+<Base title="Privacy Policy" description="What the Compass Events website does with information you enter, and what it does not collect.">
+  <div class="light"><div class="wrap section"><h1 class="title small">Privacy Policy</h1><div class="prose" style="margin-top:2rem">
+    <p>This page describes how the website works today. Compass Events should have it reviewed before launch.</p>
+    <h2>Enquiry form</h2>
+    {live ? <p>When you send an enquiry, your answers go to the form service used by Compass Events, so that we can reply and prepare a proposal.</p>
+      : <p>The form checks your answers in your own browser. No inbox is connected, so nothing you type is sent or saved. If you close the page, your answers are gone.</p>}
+    <h2>Cookies and tracking</h2><p>This website sets no cookies and uses no analytics or advertising trackers. Fonts and images come from this website itself.</p>
+    <h2>Hosting</h2><p>The website is hosted by Vercel, which may keep technical logs, such as IP addresses, to run and protect its service.</p>
+    <h2>Questions</h2><p>Contact details will be on the <a href="/contact">contact page</a> once they are confirmed.</p>
+  </div></div></div>
+</Base>

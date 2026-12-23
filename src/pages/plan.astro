@@ -1,0 +1,243 @@
+---
+import Base from '../layouts/Base.astro';
+import Title from '../components/Title.astro';
+import { formats } from '../data/formats';
+import { services } from '../data/services';
+import { budgets, contactMethods, extras, guestRanges } from '../lib/enquiry';
+import { site } from '../config/site';
+const endpoint = import.meta.env.PUBLIC_ENQUIRY_ENDPOINT || '';
+---
+<Base title="Plan your event: send an enquiry" description="Tell Compass Events what you are planning: the type of event, date, location, guest count, budget and services. An enquiry is not a booking.">
+  <div class="top dark grain"><div class="wrap"><Title as="h1" slow="Tell us what" fast="you’re planning" /><p class="lead">Rough answers are fine. The call sheet fills in as you go, so you can see your event taking shape. This is an enquiry, not a booking.</p></div></div>
+
+  <div class="light"><div class="wrap layout">
+    <form novalidate data-form data-endpoint={endpoint} data-email={site.contact.email ?? ''} data-whatsapp={site.contact.whatsapp ?? ''}>
+      <noscript><p class="banner">This form needs JavaScript. Please turn it on, or see the <a href="/contact">contact page</a>.</p></noscript>
+      {!endpoint && <p class="banner"><b>Demonstration form.</b> It checks your answers and prepares your enquiry, but it does not send anything yet. Nothing you type leaves this page.</p>}
+      <div class="summary" role="alert" tabindex="-1" data-summary hidden><h2></h2><ul></ul></div>
+
+      <fieldset><legend>Your event</legend>
+        <div class="f"><label for="type">Type of event</label><select id="type" name="type" required><option value="">Choose one</option>{formats.map((f) => <option value={f.slug}>{f.name}</option>)}<option value="other">Something else</option></select></div>
+        <div class="f"><label for="eventName">Event name <i>optional</i></label><input id="eventName" name="eventName" autocomplete="off" maxlength="120" /></div>
+        {Object.entries(extras).map(([type, list]) => (
+          <div class="extra" data-for={type} hidden>
+            {list.map((x) => <div class:list={['f', { wide: x.type === 'textarea' || list.length === 1 }]}>
+              <label for={x.name}>{x.label} <i>optional</i></label>
+              {x.type === 'textarea' ? <textarea id={x.name} name={x.name} rows="3" maxlength="1000" aria-describedby={x.hint && `${x.name}-h`}></textarea>
+                : <input id={x.name} name={x.name} type={x.type} min={x.type === 'number' ? 1 : undefined} inputmode={x.type === 'number' ? 'numeric' : undefined} aria-describedby={x.hint && `${x.name}-h`} data-date={x.type === 'date' ? '' : undefined} />}
+              {x.hint && <p class="hint" id={`${x.name}-h`}>{x.hint}</p>}
+            </div>)}
+          </div>
+        ))}
+        <div class="f"><label for="date">Preferred date</label><input id="date" name="date" type="date" required data-date aria-describedby="date-h" /><p class="hint" id="date-h">Your best guess. It can change.</p></div>
+        <div class="f"><label for="altDate">Alternative date <i>optional</i></label><input id="altDate" name="altDate" type="date" data-date /></div>
+        <div class="f"><label for="location">Location</label><input id="location" name="location" required maxlength="160" aria-describedby="location-h" /><p class="hint" id="location-h">A venue, town or area.</p></div>
+        <div class="f"><label for="guests">Estimated guests</label><select id="guests" name="guests" required><option value="">Choose one</option>{guestRanges.map((g) => <option>{g}</option>)}</select></div>
+        <div class="f wide"><label for="budget">Budget range</label><select id="budget" name="budget" required aria-describedby="budget-h"><option value="">Choose one</option>{budgets.map((b) => <option>{b}</option>)}</select><p class="hint" id="budget-h">For the whole event. A range helps us suggest ideas that fit.</p></div>
+      </fieldset>
+
+      <fieldset><legend>What you need</legend>
+        <fieldset class="f wide group" id="services" tabindex="-1"><legend>Services</legend><p class="hint">Choose all that apply.</p>
+          <div class="ticks">{services.map((s) => <label class="tick"><input type="checkbox" name="services" value={s.name} data-slug={s.slug} /><span>{s.name}</span></label>)}</div>
+        </fieldset>
+        <div class="f wide"><label for="description">Describe the event</label><textarea id="description" name="description" rows="5" required maxlength="3000" aria-describedby="description-h"></textarea><p class="hint" id="description-h">Who is it for, and how should they feel when they leave?</p></div>
+        <div class="f wide"><label for="requirements">Additional requirements <i>optional</i></label><textarea id="requirements" name="requirements" rows="3" maxlength="2000" aria-describedby="requirements-h"></textarea><p class="hint" id="requirements-h">Accessibility, languages, dietary needs, customs or anything fixed.</p></div>
+      </fieldset>
+
+      <fieldset><legend>About you</legend>
+        <div class="f"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required maxlength="120" /></div>
+        <div class="f"><label for="organisation">Organisation or company <i data-org>optional</i></label><input id="organisation" name="organisation" autocomplete="organization" maxlength="160" /></div>
+        <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200" /></div>
+        <div class="f"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="30" /></div>
+        <fieldset class="f wide group" id="contactMethod" tabindex="-1"><legend>How should we reply?</legend>
+          <div class="ticks three">{contactMethods.map((m) => <label class="tick"><input type="radio" name="contactMethod" value={m} /><span>{m}</span></label>)}</div>
+        </fieldset>
+      </fieldset>
+
+      <div class="send"><button class="btn" type="submit" data-submit>{endpoint ? 'Send Enquiry' : 'Prepare Enquiry'}</button><p class="note">By continuing you agree to the <a href="/privacy">Privacy Policy</a>.</p></div>
+    </form>
+
+    <aside class="dark" aria-label="Call sheet preview">
+      <div class="sheet"><p class="h3">Call sheet</p><p class="draft">Draft</p>
+        <dl data-sheet>
+          <div><dt>Event</dt><dd data-s="type">Not chosen</dd></div><div><dt>Name</dt><dd data-s="eventName">Untitled for now</dd></div><div><dt>Date</dt><dd data-s="date">To be decided</dd></div>
+          <div><dt>Place</dt><dd data-s="location">To be decided</dd></div><div><dt>Guests</dt><dd data-s="guests">To be decided</dd></div><div><dt>Budget</dt><dd data-s="budget">To be decided</dd></div><div><dt>Services</dt><dd data-s="services">None yet</dd></div>
+        </dl>
+      </div>
+    </aside>
+
+    <section class="done dark" data-done tabindex="-1" aria-labelledby="done-t" hidden>
+      <h2 class="title small" id="done-t" data-done-title></h2>
+      <p class="lead" data-done-text></p>
+      <dl data-done-list></dl>
+      <div class="btns"><button type="button" class="btn" data-copy>Copy Enquiry</button><a class="btn ghost" data-mail hidden>Open in Email</a><a class="btn ghost" data-wa rel="noopener" target="_blank" hidden>Send on WhatsApp</a><button type="button" class="btn ghost" data-edit>Edit Answers</button></div>
+      <p role="status" data-copied></p>
+    </section>
+  </div></div>
+</Base>
+<style>
+  .top { padding-block: clamp(3rem, 6vw, 5.5rem) clamp(2.5rem, 5vw, 4.5rem); }
+  .top .lead { margin-top: 1.6rem; }
+  .layout { display: grid; gap: 3rem clamp(2rem, 5vw, 6rem); padding-block: clamp(2.5rem, 5vw, 5rem) var(--section); }
+  .banner { background: var(--lavender); padding: 1rem 1.2rem; margin-bottom: 2.2rem; }
+  form > fieldset { display: grid; gap: 1.5rem 1.6rem; margin-bottom: 3.2rem; }
+  form > fieldset > legend { font: 860 clamp(1.9rem, 3vw, 2.8rem) / 1 var(--display); font-stretch: 74%; text-transform: uppercase; padding: 0 0 1.4rem; }
+  .f { display: grid; gap: 0.45rem; align-content: start; min-width: 0; }
+  label, .group legend { font-weight: 640; }
+  i { font-style: normal; font-weight: 420; color: var(--ink-soft); }
+  .hint { font-size: 0.93rem; color: var(--ink-soft); line-height: 1.45; }
+  input:not([type='checkbox'], [type='radio']), select, textarea { width: 100%; min-height: 3.25rem; padding: 0.7rem 0.9rem; border: 2px solid #6b6678; border-radius: 0; background: #fff; }
+  textarea { resize: vertical; line-height: 1.5; }
+  input:hover, select:hover, textarea:hover { border-color: var(--midnight); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; border-color: var(--violet); }
+  [aria-invalid='true'] { border-color: var(--error) !important; }
+  .ticks { display: grid; gap: 0.5rem; margin-top: 0.7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  .three { grid-template-columns: repeat(3, 1fr); }
+  .tick { position: relative; display: flex; align-items: center; gap: 0.8rem; min-height: 3.25rem; padding: 0.6rem 0.9rem; border: 2px solid #6b6678; background: #fff; cursor: pointer; font-weight: 560; }
+  .tick input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--violet); flex: none; }
+  .tick:has(:checked) { border-color: var(--violet); background: #efe9fb; }
+  .tick:has(:focus-visible) { outline: 3px solid var(--violet); outline-offset: 2px; }
+  .tick input:focus-visible { outline: none; }
+  .group:focus { outline: none; }
+  form :global(.err) { color: var(--error); font-weight: 600; font-size: 0.95rem; line-height: 1.4; }
+  .summary { border: 3px solid var(--error); padding: 1.2rem 1.4rem; margin-bottom: 2.2rem; background: #fff; }
+  .summary h2 { font-size: 1.15rem; font-weight: 700; }
+  .summary :global(a) { display: inline-block; padding-block: 0.3rem; color: var(--error); font-weight: 600; }
+  .extra { display: grid; gap: 1.5rem 1.6rem; padding: 1.2rem; background: var(--lavender); }
+  .extra i, .extra .hint { color: #443c57; }
+  .send { display: flex; flex-wrap: wrap; gap: 1.2rem 2rem; align-items: center; padding-left: 0.4rem; }
+  aside { display: none; background: none; }
+  .sheet { background: var(--midnight); padding: 1.8rem; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.4rem), 0 100%); padding-bottom: 4rem; }
+  .draft { color: var(--coral); font-weight: 650; }
+  .sheet dl { margin-top: 1rem; }
+  .sheet dl > div { display: grid; grid-template-columns: 5.4rem 1fr; gap: 0.8rem; padding-block: 0.65rem; border-top: 1px solid #ffffff38; }
+  .sheet dt { color: var(--mist); }
+  .sheet dd { color: var(--mist); overflow-wrap: anywhere; }
+  .sheet dd:global(.on) { color: var(--white); font-weight: 640; }
+  .done { padding: clamp(1.5rem, 4vw, 4rem); grid-column: 1 / -1; }
+  .done:focus { outline: none; }
+  .done .lead { margin-block: 1.2rem 2rem; color: var(--white); }
+  .done dl { margin-bottom: 2rem; }
+  .done dl :global(div) { display: grid; gap: 0.1rem 2rem; padding-block: 0.7rem; border-top: 1px solid #ffffff38; }
+  .done dl :global(dt) { color: var(--mist); }
+  .done dl :global(dd) { overflow-wrap: anywhere; white-space: pre-line; }
+  [data-copied] { min-height: 1.6rem; margin-top: 1rem; font-weight: 600; }
+  @media (min-width: 40rem) { form > fieldset, .extra { grid-template-columns: 1fr 1fr; } .wide, .extra, form > fieldset > legend { grid-column: 1 / -1; } .done dl :global(div) { grid-template-columns: 14rem 1fr; } }
+  @media (max-width: 34rem) { .three { grid-template-columns: 1fr; } }
+  @media (min-width: 66rem) { .layout { grid-template-columns: minmax(0, 1fr) 23rem; } aside { display: block; } .sheet { position: sticky; top: calc(var(--header) + 1.5rem); } }
+</style>
+<script>
+  import { niceDate, summarise, toText, validate, type Errors, type Values } from '../lib/enquiry';
+  const $ = <T extends Element>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
+  const form = $<HTMLFormElement>('[data-form]');
+  const aside = $<HTMLElement>('aside'), done = $<HTMLElement>('[data-done]'), box = $<HTMLElement>('[data-summary]');
+  const submit = $<HTMLButtonElement>('[data-submit]'), type = $<HTMLSelectElement>('#type');
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  form.querySelectorAll<HTMLInputElement>('[data-date]').forEach((i) => { i.min = today; });
+  const typeName = () => (type.value ? type.selectedOptions[0].text : '');
+  const read = (): Values => {
+    const fd = new FormData(form), v: Values = {};
+    for (const k of new Set(fd.keys())) v[k] = k === 'services' ? fd.getAll(k).map(String) : String(fd.get(k));
+    return v;
+  };
+
+  const sheet = [...document.querySelectorAll<HTMLElement>('[data-s]')].map((el) => ({ el, empty: el.textContent! }));
+  function refresh() {
+    form.querySelectorAll<HTMLElement>('[data-for]').forEach((x) => { x.hidden = x.dataset.for !== type.value; });
+    $('[data-org]').textContent = type.value === 'corporate' ? '' : 'optional';
+    const v = read();
+    sheet.forEach(({ el, empty }) => {
+      const raw = v[el.dataset.s!];
+      let t = Array.isArray(raw) ? raw.join(', ') : (raw ?? '').trim();
+      if (el.dataset.s === 'type') t = typeName();
+      if (el.dataset.s === 'date' && t) t = niceDate(t);
+      el.textContent = t || empty;
+      el.classList.toggle('on', !!t);
+    });
+  }
+
+  let tried = false;
+  function paint(e: Errors) {
+    form.querySelectorAll('.err').forEach((x) => x.remove());
+    form.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid'));
+    form.querySelectorAll<HTMLElement>('[aria-describedby]').forEach((x) => {
+      const ids = x.getAttribute('aria-describedby')!.split(' ').filter((i) => !i.endsWith('-e'));
+      if (ids.length) x.setAttribute('aria-describedby', ids.join(' ')); else x.removeAttribute('aria-describedby');
+    });
+    for (const [k, msg] of Object.entries(e)) {
+      const el = document.getElementById(k)!;
+      const p = Object.assign(document.createElement('p'), { className: 'err', id: `${k}-e`, textContent: msg });
+      if (el.matches('fieldset')) el.append(p);
+      else { el.setAttribute('aria-invalid', 'true'); el.after(p); }
+      el.setAttribute('aria-describedby', [el.getAttribute('aria-describedby'), p.id].filter(Boolean).join(' '));
+    }
+  }
+  form.addEventListener('input', refresh);
+  form.addEventListener('change', () => { if (tried) paint(validate(read(), today)); });
+
+  const fill = (title: string, text: string, rows: [string, string][]) => {
+    $('[data-done-title]').textContent = title;
+    $('[data-done-text]').textContent = text;
+    $('[data-done-list]').replaceChildren(...rows.map(([k, val]) => {
+      const div = document.createElement('div');
+      div.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: val }));
+      return div;
+    }));
+    const message = toText(rows);
+    const { email, whatsapp } = form.dataset;
+    const mail = $<HTMLAnchorElement>('[data-mail]'), wa = $<HTMLAnchorElement>('[data-wa]');
+    if (email) { mail.hidden = false; mail.href = `mailto:${email}?subject=${encodeURIComponent('Event enquiry')}&body=${encodeURIComponent(message)}`; }
+    if (whatsapp) { wa.hidden = false; wa.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`; }
+    $<HTMLButtonElement>('[data-copy]').onclick = async () => {
+      try { await navigator.clipboard.writeText(message); $('[data-copied]').textContent = 'Copied. Paste it into an email or message.'; }
+      catch { $('[data-copied]').textContent = 'Your browser blocked copying. Select the text above and copy it instead.'; }
+    };
+    $('[data-copied]').textContent = '';
+    form.hidden = true; aside.hidden = true; done.hidden = false;
+    done.scrollIntoView({ block: 'start' }); done.focus({ preventScroll: true });
+  };
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    tried = true;
+    const v = read(), e = validate(v, today), keys = Object.keys(e);
+    paint(e);
+    box.hidden = !keys.length;
+    if (keys.length) {
+      // List problems in the order the fields appear on the page
+      keys.sort((a, b) => (document.getElementById(a)!.compareDocumentPosition(document.getElementById(b)!) & 4 ? -1 : 1));
+      $('h2', box).textContent = keys.length === 1 ? 'One answer needs attention' : `${keys.length} answers need attention`;
+      $('ul', box).replaceChildren(...keys.map((k) => {
+        const li = document.createElement('li'), a = document.createElement('a');
+        a.href = `#${k}`; a.textContent = e[k];
+        a.onclick = (c) => { c.preventDefault(); const f = document.getElementById(k)!; f.scrollIntoView({ block: 'center' }); (f.querySelector('input') ?? f).focus({ preventScroll: true }); };
+        li.append(a); return li;
+      }));
+      box.scrollIntoView({ block: 'center' }); box.focus({ preventScroll: true });
+      return;
+    }
+    const rows = summarise(v, typeName());
+    const url = form.dataset.endpoint;
+    if (!url) {
+      fill('Ready, but not sent', 'This demonstration site has no inbox connected, so your enquiry has not gone to anyone. Copy it below if you would like to keep it.', rows);
+      return;
+    }
+    submit.disabled = true; submit.textContent = 'Sending…';
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(rows)) });
+      if (!r.ok) throw new Error(String(r.status));
+      fill('Enquiry sent', 'We have your enquiry and will reply using the contact method you chose. Nothing is booked or confirmed yet.', rows);
+    } catch {
+      fill('Not sent', 'We could not deliver your enquiry. Check your connection, then choose Edit Answers to try again. You can also copy it below.', rows);
+    } finally { submit.disabled = false; submit.textContent = 'Send Enquiry'; }
+  });
+  $('[data-edit]').addEventListener('click', () => { done.hidden = true; form.hidden = false; aside.hidden = false; type.focus(); form.scrollIntoView({ block: 'start' }); });
+
+  // Links such as /plan?type=weddings and /plan?service=production fill in the first answers
+  const q = new URLSearchParams(location.search);
+  const t = q.get('type'), s = q.get('service');
+  if (t && [...type.options].some((o) => o.value === t)) type.value = t;
+  if (s) form.querySelectorAll<HTMLInputElement>('[data-slug]').forEach((c) => { if (c.dataset.slug === s) c.checked = true; });
+  refresh();
+</script>

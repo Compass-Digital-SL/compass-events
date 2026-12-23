@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { allCredits } from '../data/photos';
+---
+<Base title="Photo credits" description="Photographers, sources and licences for the illustrative photographs on the Compass Events website.">
+  <div class="light"><div class="wrap section"><h1 class="title small">Photo credits</h1>
+    <div class="prose" style="margin-top:2rem"><p>All photographs come from Wikimedia Commons under open licences. They show real events by other organisers. The photographers, performers and guests have no connection with Compass Events and do not endorse it.</p>
+    <p>Photographs were resized and cropped. Some are shown with a colour tint, and a logo was blurred in one. Edited versions of ShareAlike photographs are available under the same licence as the original.</p></div>
+    <ul>{allCredits.map(([k, c]) => <li id={k}><a href={c.source} rel="noopener">{c.title.replace(/_/g, ' ')}</a><span>{c.artist || 'Unknown'}</span><span>{c.licenceUrl ? <a href={c.licenceUrl} rel="noopener license">{c.licence}</a> : c.licence}</span></li>)}</ul>
+  </div></div>
+</Base>
+<style>
+  ul { margin-top: 3rem; border-top: 2px solid var(--midnight); }
+  li { display: grid; gap: 0.2rem 2rem; padding-block: 0.8rem; border-bottom: 1px solid #11131b40; overflow-wrap: anywhere; line-height: 1.45; }
+  @media (min-width: 56rem) { li { grid-template-columns: 2fr 1.2fr 9rem; } }
+</style>

@@ -1,0 +1,135 @@
+---
+import Title from '../Title.astro';
+import { production } from '../../data/content';
+// Fixture position along the truss, beam lean and colour
+const lamps = [[260, 120, 'c'], [345, 60, 'l'], [430, 110, 'v'], [515, 30, 'c'], [685, -30, 'v'], [770, -110, 'c'], [855, -60, 'l'], [940, -120, 'v']] as const;
+const heads = Array.from({ length: 34 }, (_, i) => ({ x: 14 + i * 36 + ((i * 17) % 11), y: 622 + ((i * 29) % 17), r: 13 + ((i * 7) % 5) }));
+const paper = Array.from({ length: 34 }, (_, i) => ({ x: 215 + ((i * 197) % 780), y: 130 + ((i * 83) % 320), r: (i * 47) % 180, c: ['#ff6659', '#dcd4ed', '#8057e8', '#f7f5f1'][i % 4] }));
+---
+<section class="section dark grain" id="production" data-cue="Production" aria-labelledby="stage-title">
+  <div class="wrap">
+    <div class="head">
+      <Title slow="Build" fast="the stage" id="stage-title" />
+      <p class="lead">A show is a stack of layers that have to arrive in the right order. Switch each one on or off to see what it adds.</p>
+    </div>
+    <div class="rig">
+      <svg viewBox="0 0 1200 650" role="img" aria-label="Drawing of a stage. Seven layers can be switched on and off: stage, backdrop, LED screen, sound, lighting, effects and show caller." data-stage>
+        <defs>
+          <linearGradient id="bc" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff6659" stop-opacity=".8" /><stop offset="1" stop-color="#ff6659" stop-opacity="0" /></linearGradient>
+          <linearGradient id="bv" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9a78f5" stop-opacity=".85" /><stop offset="1" stop-color="#8057e8" stop-opacity="0" /></linearGradient>
+          <linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dcd4ed" stop-opacity=".7" /><stop offset="1" stop-color="#dcd4ed" stop-opacity="0" /></linearGradient>
+          <pattern id="tr" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24 12 0l12 24M0 1h24M0 23h24" fill="none" stroke="#8b86a0" stroke-width="2" /></pattern>
+          <radialGradient id="hz"><stop stop-color="#b79cff" stop-opacity=".5" /><stop offset="1" stop-color="#b79cff" stop-opacity="0" /></radialGradient>
+          <clipPath id="scr"><rect x="410" y="176" width="380" height="206" /></clipPath>
+        </defs>
+        <path d="M0 540h1200v110H0z" fill="#0b0c12" />
+        <path d="M0 540h1200" stroke="#3b3e50" stroke-width="2" />
+        <g data-layer="backdrop">
+          <path d="M236 470V150h728v320z" fill="#30233f" />
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => <path d={`M600 470 ${236 + i * 104} 150h52z`} fill={i % 2 ? '#8057e8' : '#ff6659'} opacity=".34" />)}
+          <path d="M60 540V250l70-26v316zM1140 540V250l-70-26v316z" fill="#8057e8" />
+          <path d="m95 268 22 70H82zM1105 268l-22 70h35z" fill="#ff6659" />
+        </g>
+        <g data-layer="stage">
+          <path d="M190 92h820v24H190z" fill="url(#tr)" />
+          <path d="M190 92h24v386h-24zM986 92h24v386h-24z" fill="url(#tr)" />
+          <path d="M170 470h860l70 44H100z" fill="#454a60" />
+          <path d="M100 514h1000v32H100z" fill="#272b3a" />
+          <path d="M520 514h160v11H520zM508 525h184v11H508zM496 536h208v10H496z" fill="#5a6079" />
+          <path d="M330 440h150v30H330zM720 440h150v30H720z" fill="#5a6079" />
+        </g>
+        <g data-layer="led">
+          <rect x="402" y="168" width="396" height="222" fill="#07080c" />
+          <g clip-path="url(#scr)">
+            <rect x="410" y="176" width="380" height="206" fill="#8057e8" />
+            <path class="sweep" d="M380 382 560 176h90L470 382z" fill="#ff6659" />
+            <text x="426" y="262" class="t1">MAKE EVERY</text><text x="426" y="330" class="t2">MOMENT</text><text x="426" y="366" class="t1 s">MATTER</text>
+          </g>
+        </g>
+        <g data-layer="sound">
+          {[0, 1].map((s) => <g transform={s ? 'translate(1200 0) scale(-1 1)' : undefined}>
+            <path d="M150 60v36" stroke="#8b86a0" stroke-width="3" />
+            {[0, 1, 2, 3, 4, 5].map((i) => <g transform={`translate(${118 + i * i * 0.9} ${96 + i * 31}) rotate(${i * 3})`}><path d="M0 0h62v27H0z" fill="#d6d2e0" /><path d="M7 7h48M7 13h48M7 19h48" stroke="#454a60" stroke-width="2.5" /></g>)}
+            <path d="M118 440h64v72h-64z" fill="#d6d2e0" /><circle cx="150" cy="476" r="23" fill="#454a60" /><circle class="cone" cx="150" cy="476" r="11" fill="#ff6659" />
+          </g>)}
+        </g>
+        <g data-layer="light">
+          {lamps.map(([x, lean, c], i) => <g class="lamp" style={`--i:${i}`}><path d={`M${x - 7} 134 ${x + 7} 134 ${x + lean + 78} 470 ${x + lean - 78} 470z`} fill={`url(#b${c})`} style={`transform-origin:${x}px 134px`} /><path d={`M${x - 12} 112h24l-4 26h-16z`} fill="#f7f5f1" /></g>)}
+        </g>
+        <g data-layer="effects">
+          <ellipse cx="420" cy="455" rx="330" ry="66" fill="url(#hz)" /><ellipse cx="800" cy="462" rx="340" ry="58" fill="url(#hz)" />
+          {paper.map((p, i) => <rect class="paper" style={`--i:${i}`} x={p.x} y={p.y} width="11" height="5" fill={p.c} transform={`rotate(${p.r} ${p.x} ${p.y})`} />)}
+        </g>
+        <g fill="#05060a">{heads.map((h) => <><circle cx={h.x} cy={h.y} r={h.r} /><path d={`M${h.x - h.r * 1.9} 660q${h.r * 1.9} ${-46} ${h.r * 3.8} 0z`} /></>)}</g>
+        <g data-layer="calling">
+          <path class="cue" d="M600 566V404" stroke="#ff6659" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" />
+          <path d="M516 612h168l12 38H504z" fill="#dcd4ed" /><path d="M536 594h48v18h-48zM616 594h48v18h-48z" fill="#8057e8" />
+          <circle cx="600" cy="588" r="14" fill="#f7f5f1" /><path d="M574 634q26-44 52 0z" fill="#f7f5f1" /><path d="M585 588a15 15 0 0 1 30 0" fill="none" stroke="#ff6659" stroke-width="4" />
+          <path d="M690 556h164l-8 38H716l-16 12 2-12h-20z" fill="#ff6659" /><text x="706" y="582" class="say">Stand by. Go.</text>
+        </g>
+      </svg>
+      <ul class="layers" data-layers>
+        {production.map((p) => (
+          <li><button type="button" aria-pressed="true" data-toggle={p.id}><i aria-hidden="true"></i><b>{p.name}</b></button><p>{p.text}</p></li>
+        ))}
+      </ul>
+    </div>
+    <div class="end"><a class="btn" href="/plan?service=production">Discuss Your Production</a>
+      <p class="note">Which equipment is owned, hired or supplied by partners has not been confirmed. Every proposal should say who provides each item.</p></div>
+  </div>
+</section>
+<style>
+  section { overflow-x: clip; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  text { font-family: var(--display); font-weight: 880; fill: #f7f5f1; }
+  .t1 { font-size: 40px; font-stretch: 62%; } .t2 { font-size: 64px; font-stretch: 120%; letter-spacing: -3px; } .t1.s { font-size: 34px; }
+  .say { font: 700 19px var(--body); fill: var(--midnight); }
+  [data-layer] { transition: opacity 0.45s, transform 0.6s var(--ease); }
+  [data-layer].off { opacity: 0; }
+  [data-layer='stage'].off { opacity: 0.16; }
+  [data-layer='led'].off, [data-layer='sound'].off { transform: translateY(-60px); }
+  [data-layer='backdrop'].off { transform: translateY(40px); }
+  .lamp > path:first-child { mix-blend-mode: screen; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lamp > path:first-child { animation: sway 7s ease-in-out calc(var(--i) * -0.9s) infinite alternate; }
+    .sweep { animation: sweep 5s ease-in-out infinite alternate; }
+    .paper { animation: fall 5s linear calc(var(--i) * -0.4s) infinite; }
+    .cone { animation: thump 0.9s ease-out infinite; transform-origin: 150px 476px; }
+    .cue { animation: cue 0.9s linear infinite; }
+  }
+  @keyframes sway { from { rotate: -6deg; } to { rotate: 7deg; } }
+  @keyframes sweep { to { transform: translateX(170px); } }
+  @keyframes fall { from { translate: 0 -30px; opacity: 0; } 20%, 80% { opacity: 1; } to { translate: 12px 60px; opacity: 0; } }
+  @keyframes thump { from { scale: 1.35; } to { scale: 1; } }
+  @keyframes cue { to { stroke-dashoffset: -24; } }
+
+  .layers { margin-top: 2.5rem; display: grid; gap: 0 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); }
+  .layers li { border-top: 1px solid #ffffff38; padding-block: 0.4rem 1.2rem; }
+  .layers button { width: 100%; min-height: 3rem; display: flex; align-items: center; gap: 0.9rem; border: 0; background: none; padding: 0; text-align: left; }
+  .layers b { font-weight: 670; font-size: 1.1rem; }
+  .layers i { flex: none; width: 2.5rem; height: 1.3rem; border: 2px solid currentColor; transform: skewX(var(--lean)); position: relative; }
+  .layers i::after { content: ''; position: absolute; inset: 2px 50% 2px 2px; background: currentColor; transition: inset 0.25s var(--ease), background-color 0.2s; }
+  [aria-pressed='true'] i::after { inset: 2px 2px 2px 45%; background: var(--coral); }
+  .layers p { color: var(--quiet); font-size: 0.98rem; line-height: 1.5; }
+  .end { margin-top: 2.2rem; display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; padding-left: 0.4rem; }
+  @media (max-width: 40rem) { .rig svg { width: 128%; max-width: none; margin-left: -14%; } .layers p { padding-bottom: 0.2rem; } }
+</style>
+<script>
+  const stage = document.querySelector<SVGElement>('[data-stage]')!;
+  const toggles = [...document.querySelectorAll<HTMLButtonElement>('[data-toggle]')];
+  const set = (b: HTMLButtonElement, on: boolean) => {
+    b.setAttribute('aria-pressed', String(on));
+    stage.querySelector(`[data-layer='${b.dataset.toggle}']`)!.classList.toggle('off', !on);
+  };
+  let touched = false;
+  toggles.forEach((b) => b.addEventListener('click', () => { touched = true; set(b, b.getAttribute('aria-pressed') !== 'true'); }));
+  // The first time the stage comes into view, its layers arrive one by one.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    toggles.forEach((b) => set(b, false));
+    new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      toggles.forEach((b, i) => setTimeout(() => { if (!touched) set(b, true); }, 250 + i * 420));
+    }, { threshold: 0.35 }).observe(stage);
+  }
+</script>

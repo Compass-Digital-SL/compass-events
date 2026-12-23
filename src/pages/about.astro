@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Photo from '../components/Photo.astro';
+import Principles from '../components/home/Principles.astro';
+import Closing from '../components/Closing.astro';
+---
+<Base title="About" description="Compass Events brings creative direction, planning and production coordination together for corporate and private events in Sri Lanka.">
+  <PageHead slow="Every moving part," fast="one team" lead="Compass Events is an event management and production company concept for Sri Lanka, for businesses and private customers alike." ground="plum" />
+  <div class="light"><figure class="wide wipe"><Photo name="console" sizes="100vw" /></figure>
+    <div class="wrap section text">
+      <h2 class="title small">From the first idea to the final applause</h2>
+      <div class="prose">
+        <p>An event is a promise with a start time. Hundreds of small decisions lead up to it, and the guests should notice none of them.</p>
+        <p>That is why Compass Events keeps the idea, the plan and the production in one conversation. The person who hears your brief is also thinking about sight lines. The person who draws the stage has read the running order.</p>
+        <p>The service is planned for companies, brands, institutions, community groups and families. The scale changes. The way we prepare does not.</p>
+        <p><a class="link" href="/services">See what we do</a></p>
+        <h3>What is still to come</h3>
+        <p>This website is a concept by Compass Digital. Team profiles, company history, client references and completed projects will be added only when they are real and confirmed. Until then, projects are marked as demonstrations and photographs are illustrative.</p>
+      </div>
+    </div>
+  </div>
+  <Principles />
+  <Closing />
+</Base>
+<style>
+  .wide { height: clamp(20rem, 52vw, 46rem); overflow: clip; }
+  .wide :global(img) { object-position: 50% 60%; }
+  .text { display: grid; gap: 2.5rem clamp(3rem, 7vw, 8rem); }
+  .title { font-stretch: 70%; line-height: 0.92; }
+  .prose p { font-size: 1.15rem; }
+  h3 { font-size: 1.15rem; margin-top: 2rem; }
+  @media (min-width: 60rem) { .text { grid-template-columns: 1fr 1.2fr; } }
+</style>

@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Photo from '../../components/Photo.astro';
+import Closing from '../../components/Closing.astro';
+import { projects } from '../../data/projects';
+import { formats } from '../../data/formats';
+const used = formats.filter((f) => projects.some((p) => p.format === f.slug));
+const allDemo = projects.every((p) => p.demo);
+---
+<Base title="Our work: demonstration event projects" description="Illustrative event projects with running orders, production notes and galleries. See how Compass Events would approach each one.">
+  <PageHead slow="Worked out" fast="on paper" lead={allDemo ? 'Compass Events has no published portfolio yet, so these are demonstration projects. The events are invented and the photographs are illustrative. The thinking is the part to judge.' : 'A selection of events, with the running order and production notes behind each one.'}>
+    <div class="chips filter" role="group" aria-label="Filter projects by event type" data-pf>
+      <button class="chip" type="button" aria-pressed="true" data-type="">All projects</button>
+      {used.map((f) => <button class="chip" type="button" aria-pressed="false" data-type={f.slug}>{projects.find((p) => p.format === f.slug)!.type}</button>)}
+    </div>
+    <p class="vh" role="status" data-pf-status></p>
+  </PageHead>
+  <ul class="list light" data-projects>
+    {projects.map((p, i) => (
+      <li class:list={['p', `k${i % 3}`]} data-type={p.format}>
+        <a href={`/work/${p.slug}`}>
+          <div class="pic"><Photo name={p.hero} sizes={i % 3 === 0 ? '100vw' : '(min-width: 60rem) 50vw, 100vw'} eager={i === 0} /></div>
+          <div class="cap">{p.demo && <span class="tag">Demonstration project</span>}<h2>{p.title}</h2><p>{p.type}, {p.location}. {p.summary}</p></div>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <Closing />
+</Base>
+<style>
+  .filter { margin-top: 2.2rem; }
+  .filter .chip[aria-pressed='true'] { background: var(--coral); border-color: var(--coral); color: var(--midnight); }
+  .list { display: grid; gap: clamp(2.5rem, 4vw, 4rem) 0; padding-block: 0 var(--section); }
+  a { display: block; text-decoration: none; height: 100%; }
+  a:focus-visible { outline-offset: -6px; }
+  .pic { overflow: clip; aspect-ratio: 3 / 2; }
+  .pic :global(img) { transition: scale 0.9s var(--ease); }
+  a:hover .pic :global(img) { scale: 1.03; }
+  .cap { padding: 1.3rem var(--gutter) 0; display: grid; gap: 0.7rem; justify-items: start; }
+  h2 { font-family: var(--display); font-weight: 860; font-stretch: 100%; text-transform: uppercase; font-size: clamp(2.4rem, 5vw, 5rem); line-height: 0.88; }
+  a:hover h2 { text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 0.06em; text-underline-offset: 0.08em; }
+  .cap p { max-width: 32rem; color: var(--ink-soft); }
+  @media (min-width: 60rem) {
+    .list { grid-template-columns: 1fr 1fr; }
+    .k0 { grid-column: 1 / -1; }
+    .k0 .pic { aspect-ratio: 2.1; }
+    .k0 .cap { grid-template-columns: auto 1fr; align-items: end; column-gap: 3rem; }
+    .k0 .tag { grid-column: 1 / -1; }
+    .k0 h2 { font-stretch: 125%; font-size: clamp(4rem, 8.4vw, 9rem); letter-spacing: -0.03em; margin-top: -0.75em; position: relative; background: var(--white); padding: 0.12em 0.3em 0 var(--gutter); margin-left: calc(var(--gutter) * -1); }
+    .k0 .tag { position: relative; z-index: 1; margin-top: -4.8rem; margin-bottom: 4rem; display: none; }
+    .k0 .cap p::before { content: 'Demonstration project'; display: table; padding: 0.3rem 0.7rem; margin-bottom: 0.7rem; background: var(--midnight); color: var(--white); font-size: 0.85rem; font-weight: 600; line-height: 1.3; }
+    .k1 .cap { padding-right: 2.5rem; }
+    .k2 { margin-top: 6rem; }
+    .k2 .cap { padding-left: 2.5rem; }
+  }
+</style>
+<script>
+  const items = [...document.querySelectorAll<HTMLElement>('[data-projects] > li')];
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-pf] button')];
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const t = b.dataset.type!;
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    let n = 0;
+    items.forEach((i) => { i.hidden = !!t && i.dataset.type !== t; if (!i.hidden) n++; });
+    document.querySelector('[data-pf-status]')!.textContent = n === 1 ? '1 project shown' : `${n} projects shown`;
+  }));
+</script>

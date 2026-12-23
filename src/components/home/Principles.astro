@@ -1,0 +1,19 @@
+---
+import Title from '../Title.astro';
+import { principles } from '../../data/content';
+---
+<section class="section light" data-cue="Why Compass" aria-labelledby="why-title">
+  <div class="wrap grid">
+    <div class="stick"><Title slow="What you can" fast="hold us to" id="why-title" class="small" /><p class="lead">No awards wall and no big numbers. These are the working principles behind Compass Events.</p></div>
+    <dl>{principles.map((p) => <div class="rise"><dt>{p.name}</dt><dd>{p.text}</dd></div>)}</dl>
+  </div>
+</section>
+<style>
+  .grid { display: grid; gap: 3rem clamp(3rem, 7vw, 8rem); }
+  .lead { margin-top: 1.5rem; }
+  dl > div { padding-block: clamp(1.2rem, 2.2vw, 2rem); border-top: 2px solid var(--midnight); }
+  dt { font: 840 clamp(1.75rem, 3.7vw, 3.6rem) / 0.95 var(--display); font-stretch: 74%; text-transform: uppercase; transition: font-stretch 0.5s var(--ease), color 0.3s; }
+  dl > div:hover dt { font-stretch: 92%; color: var(--violet-text); }
+  dd { margin-top: 0.7rem; max-width: 34rem; color: var(--ink-soft); }
+  @media (min-width: 64rem) { .grid { grid-template-columns: 1fr 1.35fr; } .stick { position: sticky; top: 9rem; align-self: start; } }
+</style>

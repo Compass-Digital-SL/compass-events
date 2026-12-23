@@ -1,0 +1,57 @@
+---
+import Title from '../Title.astro';
+import { services, stageNames } from '../../data/services';
+// "Stage design, sound coordination, LED screens"
+const list = (x: string[]) => x.map((t, i) => (i && t[1] === t[1].toLowerCase() ? t[0].toLowerCase() + t.slice(1) : t)).join(', ');
+---
+<section class="section plum grain" data-cue="Services" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="head">
+      <Title slow="Who does what," fast="and when" id="services-title" />
+      <p class="lead">Six services on one board. Each bar shows when that service starts work on your event and how long it stays.</p>
+    </div>
+    <div class="board">
+      <div class="top" aria-hidden="true"><span></span>{stageNames.map((s) => <b>{s}</b>)}</div>
+      <ul>
+        {services.map((s) => (
+          <li class="row rise" style={`--from:${s.from + 1};--to:${s.to + 2}`}>
+            <div class="what">
+              <h3 class="h3"><a href={`/services#${s.slug}`}>{s.name}</a></h3>
+              <p>{s.line}</p>
+            </div>
+            <div class="bar">
+              <span class="when">{s.from === s.to ? stageNames[s.from - 1] : `${stageNames[s.from - 1]} to ${stageNames[s.to - 1].toLowerCase()}`}</span>
+              <span class="inc">{list(s.includes)}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="end">
+      <a class="btn" href="/services">See All Services</a>
+      <p class="note">This is the proposed scope. Compass Events will confirm which services it provides directly and which it arranges through suppliers.</p>
+    </div>
+  </div>
+</section>
+<style>
+  .top { display: none; }
+  .row { border-top: 1px solid #ffffff38; padding-block: 1.5rem; display: grid; gap: 1rem; }
+  .what p { margin-top: 0.5rem; color: var(--quiet); max-width: 26rem; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { color: var(--coral); }
+  .bar { position: relative; isolation: isolate; padding: 0.85rem 1.4rem; display: grid; gap: 0.15rem; align-content: center; color: var(--midnight); line-height: 1.35; margin-inline: 0.5rem; }
+  .bar::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--lavender); transform: skewX(var(--lean)); transition: background-color 0.25s; }
+  .row:hover .bar::before { background: var(--coral); }
+  .when { font-weight: 700; }
+  .inc { font-size: 0.95rem; }
+  .end { margin-top: 3rem; display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; padding-left: 0.4rem; }
+  @media (min-width: 62rem) {
+    .top, .row { display: grid; grid-template-columns: 1.45fr repeat(4, 1fr); gap: 0; }
+    .top { padding-bottom: 0.8rem; }
+    .top b { padding-left: 1.2rem; font-weight: 650; border-left: 1px solid #ffffff38; }
+    .board { position: relative; }
+    .row { align-items: stretch; padding-block: 1.1rem; }
+    .what { grid-column: 1; padding-right: 2rem; }
+    .bar { grid-column: var(--from) / var(--to); min-height: 5.5rem; }
+  }
+</style>

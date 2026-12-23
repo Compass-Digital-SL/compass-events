@@ -1,0 +1,70 @@
+---
+import { getImage } from 'astro:assets';
+import Photo from './Photo.astro';
+import { photo } from '../data/photos';
+interface Props { names: string[] }
+const { names } = Astro.props;
+const items = await Promise.all(names.map(async (n) => {
+  const p = photo(n);
+  const full = await getImage({ src: p.src, width: Math.min(1920, p.src.width), format: 'webp', quality: 74 });
+  return { n, alt: p.alt, artist: p.credit.artist || 'Unknown', licence: p.credit.licence, src: full.src, w: full.attributes.width, h: full.attributes.height };
+}));
+---
+<ul class="grid" data-gallery>
+  {items.map((it, i) => (
+    <li class:list={[`g${i % 4}`]}>
+      <a href={it.src} data-shot data-alt={it.alt} data-credit={`Illustrative photograph: ${it.artist}, ${it.licence}`} aria-label={`Open photograph: ${it.alt}`}>
+        <Photo name={it.n} sizes="(min-width: 60rem) 60vw, 92vw" widths={[480, 800, 1200]} decorative />
+      </a>
+    </li>
+  ))}
+</ul>
+<dialog class="dark" data-lightbox aria-label="Photograph viewer">
+  <div class="tools"><p data-count role="status"></p><button type="button" class="chip" data-close>Close</button></div>
+  <figure><img data-img alt="" /><figcaption data-cap></figcaption></figure>
+  <div class="move"><button type="button" class="chip" data-step="-1">Previous</button><button type="button" class="chip" data-step="1">Next</button></div>
+</dialog>
+<style>
+  .grid { display: grid; gap: clamp(0.8rem, 1.4vw, 1.4rem); }
+  li { overflow: clip; aspect-ratio: 3 / 2; }
+  li a { display: block; height: 100%; }
+  li a:focus-visible { outline-offset: -6px; outline-width: 4px; }
+  li :global(img) { transition: scale 0.8s var(--ease); }
+  li a:hover :global(img) { scale: 1.035; }
+  @media (min-width: 48rem) {
+    .grid { grid-template-columns: repeat(12, 1fr); }
+    .g0 { grid-column: span 7; } .g1 { grid-column: span 5; aspect-ratio: auto; } .g2 { grid-column: span 5; aspect-ratio: auto; } .g3 { grid-column: span 7; }
+    li:last-child:nth-child(odd) { grid-column: span 12; aspect-ratio: 21 / 9; }
+  }
+  dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; padding: 1rem var(--gutter); }
+  dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0.8rem; }
+  dialog::backdrop { background: var(--midnight); }
+  .tools, .move { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0.7rem; min-height: 0; touch-action: pan-y; }
+  figure img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+  figcaption { text-align: center; font-size: 0.92rem; color: var(--mist); }
+</style>
+<script>
+  const box = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const shots = [...document.querySelectorAll<HTMLAnchorElement>('[data-shot]')];
+  if (box && shots.length) {
+    const img = box.querySelector<HTMLImageElement>('[data-img]')!, cap = box.querySelector('[data-cap]')!, count = box.querySelector('[data-count]')!;
+    let at = 0;
+    const show = (i: number) => {
+      at = (i + shots.length) % shots.length;
+      const s = shots[at];
+      img.src = s.href; img.alt = s.dataset.alt!;
+      cap.textContent = `${s.dataset.alt}. ${s.dataset.credit}`;
+      count.textContent = `Photograph ${at + 1} of ${shots.length}`;
+    };
+    shots.forEach((s, i) => s.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); show(i); box.showModal(); }));
+    box.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => show(at + Number(b.dataset.step))));
+    box.querySelector('[data-close]')!.addEventListener('click', () => box.close());
+    box.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
+    box.addEventListener('close', () => shots[at].focus());
+    let x = 0;
+    img.addEventListener('pointerdown', (e) => { x = e.clientX; });
+    box.addEventListener('pointerup', (e) => { if (x && Math.abs(e.clientX - x) > 50) show(at + (e.clientX < x ? 1 : -1)); x = 0; });
+    img.draggable = false;
+  }
+</script>

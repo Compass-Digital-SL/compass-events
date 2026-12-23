@@ -1,0 +1,50 @@
+---
+import Logo from './Logo.astro';
+import { nav, site } from '../config/site';
+import { formats } from '../data/formats';
+import { services } from '../data/services';
+const social = Object.entries(site.social);
+const c = site.contact;
+---
+<footer class="dark grain">
+  <div class="wrap">
+    <div class="top">
+      <div class="intro">
+        <Logo />
+        <p>{site.description}</p>
+      </div>
+      <nav aria-label="Services"><h2>Services</h2><ul>{services.map((s) => <li><a href={`/services#${s.slug}`}>{s.name}</a></li>)}</ul></nav>
+      <nav aria-label="Event formats"><h2>Event formats</h2><ul>{formats.map((f) => <li><a href={`/experiences#${f.slug}`}>{f.name}</a></li>)}</ul></nav>
+      <nav aria-label="Site"><h2>Compass Events</h2><ul>{nav.slice(3).map((n) => <li><a href={n.href}>{n.label}</a></li>)}<li><a href="/plan">Plan Your Event</a></li></ul></nav>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li>{c.email ? <a href={`mailto:${c.email}`}>{c.email}</a> : 'Email: to be added'}</li>
+          <li>{c.phone ? <a href={`tel:${c.phone.replace(/[^+\d]/g, '')}`}>{c.phone}</a> : 'Phone: to be added'}</li>
+          <li>{c.address ?? 'Address: to be added'}</li>
+          {social.map(([name, url]) => <li>{url ? <a href={url} rel="noopener">{name}</a> : `${name}: to be added`}</li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="base">
+      <p>Compass Events is a website concept by Compass Digital. Photographs and projects are illustrative and do not show Compass Events work.</p>
+      <ul><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms">Terms and Conditions</a></li><li><a href="/credits">Photo credits</a></li></ul>
+      <p>© {new Date().getFullYear()} {site.name}</p>
+    </div>
+  </div>
+</footer>
+<style>
+  footer { padding-block: clamp(3.5rem, 6vw, 6rem) 2rem; font-size: 1rem; }
+  .top { display: grid; gap: 2.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .intro p { margin-top: 1.4rem; max-width: 20rem; color: var(--quiet); }
+  h2 { font: 800 1.15rem/1.1 var(--display); font-stretch: 78%; text-transform: uppercase; margin-bottom: 0.7rem; }
+  li { color: var(--quiet); }
+  a { text-decoration: none; }
+  li a { display: inline-block; padding-block: 0.28rem; color: var(--quiet); }
+  li a:hover { color: var(--white); text-decoration: underline; text-decoration-color: var(--coral); }
+  .base { margin-top: clamp(3rem, 5vw, 5rem); padding-top: 1.6rem; border-top: 1px solid #ffffff2e; display: grid; gap: 1rem 3rem; font-size: 0.92rem; color: var(--quiet); }
+  .base ul { display: flex; flex-wrap: wrap; gap: 0.2rem 1.5rem; }
+  .base p { max-width: 36rem; }
+  @media (min-width: 64rem) { .base { grid-template-columns: 1fr auto auto; } }
+  @media (pointer: coarse) { li a { padding-block: 0.6rem; } }
+</style>

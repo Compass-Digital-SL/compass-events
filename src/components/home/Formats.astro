@@ -1,0 +1,97 @@
+---
+import Photo from '../Photo.astro';
+import Title from '../Title.astro';
+import { formats, groups } from '../../data/formats';
+// Layout of the wall: column span and treatment, by format
+const look: Record<string, [number, string]> = {
+  concerts: [7, 'full'], corporate: [5, 'split'], conferences: [4, 'mono'], launches: [8, 'full'], awards: [5, 'block'],
+  exhibitions: [7, 'duo'], activations: [4, 'full'], weddings: [4, 'split'], private: [4, 'full'], community: [12, 'band'],
+};
+---
+<section class="section light" id="formats" data-cue="Event formats" aria-labelledby="formats-title">
+  <div class="wrap">
+    <div class="head">
+      <Title slow="What are you" fast="planning?" id="formats-title" />
+      <p class="lead">Every format has its own rhythm. Find yours, then tell us what would make it unmistakably your event.</p>
+    </div>
+    <div class="chips" role="group" aria-label="Show event formats" data-filter>
+      <button class="chip" type="button" aria-pressed="true" data-group="">All formats</button>
+      {groups.map((g) => <button class="chip" type="button" aria-pressed="false" data-group={g.id}>{g.label}</button>)}
+    </div>
+    <p class="vh" role="status" data-filter-status></p>
+    <ul class="wall" data-wall>
+      {formats.map((f) => {
+        const [span, kind] = look[f.slug] ?? [6, 'full'];
+        return (
+          <li class:list={['card', kind]} data-group={f.group} style={`--span:${span}`}>
+            <div class="pic"><Photo name={f.image} sizes={`(min-width: 60rem) ${Math.round((span / 12) * 95)}vw, 92vw`} widths={[480, 800, 1200]} /></div>
+            <div class="text">
+              <h3 class="h3"><a href={`/experiences#${f.slug}`}>{f.name}</a></h3>
+              <p>{f.line}</p>
+              <a class="link" href={`/plan?type=${f.slug}`}>Plan {f.one}</a>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="note end">These are the formats planned for Compass Events. The final list will be confirmed by the business. Photographs are illustrative.</p>
+  </div>
+</section>
+<style>
+  .wall { margin-top: 2rem; display: grid; gap: clamp(0.8rem, 1.4vw, 1.4rem); }
+  .card { position: relative; display: grid; overflow: clip; min-height: 25rem; color: var(--white); background: var(--midnight); --focus: var(--coral); }
+  .card > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+  .pic { position: absolute; inset: 0; }
+  .pic :global(img) { transition: scale 0.9s var(--ease); }
+  .card:hover .pic :global(img) { scale: 1.045; }
+  .text { position: relative; align-self: end; padding: clamp(1.3rem, 2.2vw, 2.2rem); max-width: 34rem; }
+  .text p { margin-top: 0.7rem; }
+  .text .link { margin-top: 0.6rem; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--coral); }
+  .full .pic::after, .band .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #11131bf2 8%, #11131bb0 38%, #11131b00 72%); }
+
+  .split { background: var(--lavender); color: var(--midnight); --focus: var(--violet); grid-template-rows: minmax(13rem, 1fr) auto; }
+  .split .pic { position: relative; grid-area: 1 / 1; overflow: clip; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3.5rem), 0 100%); }
+  .split .pic :global(img) { position: absolute; inset: 0; }
+  .split .text { grid-area: 2 / 1; padding-top: 0.6rem; }
+
+  .mono .pic :global(img) { filter: contrast(1.15); }
+  .mono .pic::after { content: ''; position: absolute; inset: 0; background: var(--violet); mix-blend-mode: multiply; }
+  .mono .text { align-self: start; isolation: isolate; }
+  .mono .text::before { content: ''; position: absolute; z-index: -1; inset: 0 -50vw -5rem; background: linear-gradient(to bottom, #11131bf5 55%, #11131b00); }
+
+  .block { background: var(--coral); color: var(--midnight); --focus: var(--midnight); }
+  .block .pic { inset: 0 0 auto auto; width: 72%; height: 50%; clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%); }
+  .block .link { text-decoration-color: currentColor; }
+  .block h3 a:hover { text-decoration-color: currentColor; }
+
+  .duo .pic :global(img) { filter: grayscale(1) contrast(1.1); }
+  .duo .pic::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--plum); mix-blend-mode: color; }
+  .duo .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, #30233ff5 30%, #30233f99 60%, #30233f33); }
+  .duo .text { max-width: 25rem; }
+
+  .end { margin-top: 1.6rem; }
+  @media (min-width: 60rem) {
+    .wall { grid-template-columns: repeat(12, 1fr); grid-auto-flow: dense; }
+    .card { grid-column: span var(--span); min-height: clamp(26rem, 34vw, 36rem); }
+    .band { min-height: 24rem; }
+    .band .pic::after { background: linear-gradient(to right, #11131bf2 22%, #11131b99 45%, #11131b00 70%); }
+    .wall[data-few] .card { grid-column: span 6; }
+    .wall[data-few] .band { grid-column: span 12; }
+  }
+  @media (max-width: 59.99rem) { .card { min-height: 23rem; } .band .text { padding-top: 9rem; } }
+</style>
+<script>
+  const wall = document.querySelector<HTMLElement>('[data-wall]')!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter] button')];
+  const status = document.querySelector('[data-filter-status]')!;
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const g = b.dataset.group!;
+    let n = 0;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    wall.querySelectorAll<HTMLElement>('.card').forEach((c) => { c.hidden = !!g && c.dataset.group !== g; if (!c.hidden) n++; });
+    wall.toggleAttribute('data-few', !!g);
+    status.textContent = `${n} event formats shown`;
+  }));
+</script>

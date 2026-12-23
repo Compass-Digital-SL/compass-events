@@ -1,0 +1,87 @@
+---
+import Photo from '../Photo.astro';
+import Title from '../Title.astro';
+import { projectBySlug } from '../../data/projects';
+const [lead, tall, wide, strip] = ['night-shift', 'drum-and-lamp', 'two-ceremonies', 'the-long-table'].map(projectBySlug);
+---
+<section class="light work" data-cue="Our work" aria-labelledby="work-title">
+  <div class="wrap section top">
+    <div class="head">
+      <Title slow="What it could" fast="look like" id="work-title" />
+      <p class="lead">Compass Events has no published portfolio yet. These demonstration projects show how we would think about an event, from the first idea to the running order.</p>
+    </div>
+  </div>
+
+  <article class="lead-project dark">
+    <div class="shot wipe"><Photo name={lead.hero} sizes="100vw" /></div>
+    <div class="wrap over">
+      <span class="tag">Demonstration project</span>
+      <h3><a href={`/work/${lead.slug}`}>{lead.title}</a></h3>
+      <div class="meta"><p>{lead.type}, {lead.location}</p><p class="sum">{lead.summary}</p><a class="link" href={`/work/${lead.slug}`}>See {lead.title}</a></div>
+    </div>
+  </article>
+
+  <div class="wrap pair">
+    <article class="tall">
+      <a class="shot wipe" href={`/work/${tall.slug}`} tabindex="-1" aria-hidden="true"><Photo name="dancer" sizes="(min-width: 60rem) 42vw, 92vw" /></a>
+      <div class="cap"><span class="tag">Demonstration project</span><h3><a href={`/work/${tall.slug}`}>{tall.title}</a></h3><p>{tall.type}, {tall.location}. {tall.summary}</p></div>
+    </article>
+    <article class="wide">
+      <div class="cap"><span class="tag">Demonstration project</span><h3><a href={`/work/${wide.slug}`}>{wide.title}</a></h3><p>{wide.type}, {wide.location}. {wide.summary}</p></div>
+      <a class="shot wipe" href={`/work/${wide.slug}`} tabindex="-1" aria-hidden="true"><Photo name={wide.hero} sizes="(min-width: 60rem) 52vw, 92vw" /></a>
+    </article>
+  </div>
+
+  <article class="strip">
+    <div class="wrap">
+      <div class="cap"><span class="tag">Demonstration project</span><h3><a href={`/work/${strip.slug}`}>{strip.title}</a></h3><p>{strip.type}, {strip.location}. {strip.summary}</p></div>
+    </div>
+    <div class="reel" tabindex="0" role="group" aria-label={`Photographs for ${strip.title}. Scroll sideways to see more.`}>
+      {[strip.hero, ...strip.gallery].map((g) => <div class="frame"><Photo name={g} sizes="(min-width: 60rem) 46vw, 82vw" widths={[480, 800, 1200]} /></div>)}
+    </div>
+  </article>
+  <div class="wrap more"><a class="btn ink" href="/work">Explore Our Work</a></div>
+</section>
+<style>
+  .top { padding-bottom: 0; }
+  h3 { font-family: var(--display); font-weight: 860; text-transform: uppercase; line-height: 0.84; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.08em; text-decoration-color: var(--coral); }
+  .cap { display: grid; gap: 0.9rem; justify-items: start; }
+  .cap p { color: var(--ink-soft); max-width: 30rem; }
+  .cap h3 { font-stretch: 100%; font-size: clamp(2.3rem, 4.6vw, 4.6rem); }
+
+  .lead-project { position: relative; display: grid; background: var(--white); }
+  .lead-project > * { grid-area: 1 / 1; }
+  .lead-project .shot { height: clamp(34rem, 58vw, 56rem); position: relative; }
+  .lead-project .shot :global(img) { object-position: 50% 60%; }
+  .lead-project .shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #11131bf0, #11131b80 40%, #11131b00 70%); }
+  .over { position: relative; align-self: end; padding-bottom: clamp(1.5rem, 3vw, 3rem); }
+  .over .tag { background: var(--coral); color: var(--midnight); }
+  .over h3 { font-stretch: 125%; font-size: clamp(2.9rem, 11.8vw, 13rem); letter-spacing: -0.035em; margin-block: 0.12em 0.16em; }
+  .meta { display: grid; gap: 0.3rem 3rem; }
+  .sum { max-width: 34rem; }
+
+  .pair { display: grid; gap: 4rem 0; padding-block: clamp(4rem, 8vw, 8rem); }
+  .pair .shot { display: block; overflow: clip; }
+  .tall .shot { aspect-ratio: 4 / 5; }
+  .tall .shot :global(img) { object-position: 35% 50%; }
+  .wide .shot { aspect-ratio: 3 / 2; }
+  .tall .cap { margin-top: 1.4rem; }
+  .wide .cap { margin-bottom: 1.6rem; }
+
+  .reel { display: flex; gap: clamp(0.8rem, 1.4vw, 1.4rem); overflow-x: auto; scroll-snap-type: x proximity; padding: 2rem var(--gutter) 1.2rem; scroll-padding-inline: var(--gutter); scrollbar-color: var(--violet) var(--lavender); }
+  .frame { flex: none; width: min(82vw, 44rem); aspect-ratio: 3 / 2; scroll-snap-align: start; }
+  .more { padding-block: 2.5rem var(--section); padding-left: calc(var(--gutter) + 0.4rem); }
+  @media (min-width: 60rem) {
+    .meta { grid-template-columns: auto 1fr auto; align-items: baseline; }
+    .pair { grid-template-columns: repeat(12, 1fr); }
+    .tall { grid-column: 1 / 6; }
+    .wide { grid-column: 6 / 13; margin-top: 11rem; margin-left: -3.5rem; position: relative; }
+    .wide .cap { padding-left: 6.5rem; }
+    .tall .cap { padding-right: 4.5rem; }
+    .tall .cap h3 { font-stretch: 80%; }
+    .strip .cap { grid-template-columns: auto 1fr; align-items: end; column-gap: 3rem; }
+    .strip .cap .tag { grid-column: 1 / -1; }
+  }
+</style>
