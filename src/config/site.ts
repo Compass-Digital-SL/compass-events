@@ -4,7 +4,7 @@
  */
 export const site = {
   name: 'Compass Events',
-  url: 'https://compass-events.vercel.app',
+  url: 'https://compass-events-three.vercel.app',
   tagline: 'Make every moment matter.',
   description:
     'Event management and production for Sri Lanka: one team for the idea, the planning and the show.',

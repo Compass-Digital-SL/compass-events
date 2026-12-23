@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://compass-events.vercel.app/sitemap-index.xml
+Sitemap: https://compass-events-three.vercel.app/sitemap-index.xml

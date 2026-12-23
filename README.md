@@ -2,7 +2,7 @@
 
 Website for Compass Events, an event management and production company concept for Sri Lanka, by Compass Digital.
 
-Live: https://compass-events.vercel.app
+Live: https://compass-events-three.vercel.app
 
 Astro 6 and TypeScript. Every page is static, with small vanilla scripts and no UI framework. Design rules are in [DESIGN.md](DESIGN.md).
 
